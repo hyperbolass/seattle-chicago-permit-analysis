@@ -1,5 +1,6 @@
 import pandas as pd
 import matplotlib.pyplot as plt
+from scipy.stats import mannwhitneyu
 import data_processing
 
 
@@ -106,6 +107,40 @@ def yearly_validity_summary(data, date_column):
     return summary
 
 
+def processing_validity_test(seattle, chicago, maximum=730):
+    """Test the processing-time difference and run a sensitivity check."""
+    seattle_days = seattle['processing_days'].dropna()
+    chicago_days = chicago['processing_days'].dropna()
+    test = mannwhitneyu(
+        seattle_days, chicago_days, alternative='two-sided'
+    )
+    effect = (
+        2 * float(test.statistic)
+        / (len(seattle_days) * len(chicago_days))
+        - 1
+    )
+    seattle_sensitive = seattle_days.loc[seattle_days <= maximum]
+    chicago_sensitive = chicago_days.loc[chicago_days <= maximum]
+    return pd.Series({
+        'test': 'Two-sided Mann-Whitney U',
+        'null_hypothesis': (
+            'Seattle and Chicago processing-day distributions are the same.'
+        ),
+        'u_statistic': float(test.statistic),
+        'p_value': float(test.pvalue),
+        'rank_biserial_effect': effect,
+        'seattle_median_days': seattle_days.median(),
+        'chicago_median_days': chicago_days.median(),
+        'sensitivity_maximum_days': maximum,
+        'seattle_sensitivity_median': seattle_sensitive.median(),
+        'chicago_sensitivity_median': chicago_sensitive.median(),
+        'seattle_sample_size': len(seattle_days),
+        'chicago_sample_size': len(chicago_days),
+        'seattle_sensitivity_size': len(seattle_sensitive),
+        'chicago_sensitivity_size': len(chicago_sensitive)
+    })
+
+
 def main():
     """Read the CSV files, analyze permits, and save results."""
     seattle = pd.read_csv('seattle_permits.csv')
@@ -166,6 +201,13 @@ def main():
     )
     seattle_validity.to_csv('seattle_validity.csv')
     chicago_validity.to_csv('chicago_validity.csv')
+
+    validity_test = processing_validity_test(
+        seattle_processed, chicago_processed
+    )
+    validity_test.to_csv('result_validity.csv', header=['value'])
+    print('Result validity')
+    print(validity_test)
 
     # Compare Chicago medians with and without zero-day records.
     chicago_positive = chicago_processed.loc[

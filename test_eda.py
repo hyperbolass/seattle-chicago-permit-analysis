@@ -103,6 +103,26 @@ def test_processing_days():
     assert result.iloc[0]['processing_days'] == 10
 
 
+def test_processing_validity_test():
+    """Check the validity statistic and bounded sensitivity medians."""
+    seattle = pd.DataFrame({
+        'processing_days': [10, 20, 1000]
+    })
+    chicago = pd.DataFrame({
+        'processing_days': [1, 2, 3]
+    })
+    result = eda_analysis.processing_validity_test(
+        seattle, chicago, maximum=730
+    )
+    assert result['rank_biserial_effect'] == 1
+    assert result['seattle_median_days'] == 20
+    assert result['chicago_median_days'] == 2
+    assert result['seattle_sensitivity_median'] == 15
+    assert result['chicago_sensitivity_median'] == 2
+    assert result['seattle_sensitivity_size'] == 2
+    assert result['chicago_sensitivity_size'] == 3
+
+
 def test_trim_outliers():
     """Remove processing times above the 99th percentile."""
     data = pd.DataFrame({
@@ -111,3 +131,26 @@ def test_trim_outliers():
     result = data_processing.trim_outliers(data)
     assert len(result) == 99
     assert result['processing_days'].max() == 1
+
+
+def main():
+    """Run every test when this module is executed directly."""
+    tests = [
+        test_filter_seattle,
+        test_filter_chicago,
+        test_missing_summary,
+        test_valid_dates,
+        test_yearly_count,
+        test_monthly_count,
+        test_processing_days,
+        test_processing_validity_test,
+        test_trim_outliers
+    ]
+    for test in tests:
+        test()
+        print(test.__name__ + ' passed')
+    print('All tests passed.')
+
+
+if __name__ == '__main__':
+    main()
