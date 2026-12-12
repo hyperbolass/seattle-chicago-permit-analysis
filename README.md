@@ -13,7 +13,7 @@ This project compares new-construction permit issuance and processing times in S
 
 ## Datasets
 
-The project uses Seattle and Chicago building permit data and 2024 ACS population estimates. Dataset sources are documented in `data/sources.csv`.
+The project uses Seattle and Chicago building permit data and 2024 ACS population estimates. Dataset sources are documented in `sources.csv`.
 
 ## Project Files
 
