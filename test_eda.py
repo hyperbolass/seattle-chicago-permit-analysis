@@ -1,5 +1,9 @@
-
-"""Small-data tests for the Seattle and Chicago permit EDA."""
+"""
+Name:Gates Wu
+Section:AF
+CSE 163 - EDA
+This is the small-data tests for the Seattle and Chicago permit EDA.
+"""
 
 import pandas as pd
 import data_processing
@@ -111,3 +115,19 @@ def test_trim_outliers():
     result = data_processing.trim_outliers(data)
     assert len(result) == 99
     assert result['processing_days'].max() == 1
+
+
+def main():
+    test_filter_seattle()
+    test_filter_chicago()
+    test_missing_summary()
+    test_valid_dates()
+    test_yearly_count()
+    test_monthly_count()
+    test_processing_days()
+    test_trim_outliers()
+    print("All tests passed!")
+
+
+if __name__ == '__main__':
+    main()
