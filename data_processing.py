@@ -1,4 +1,12 @@
-"""Clean and prepare Seattle and Chicago building permit data."""
+"""
+Name: Gates Wu
+Section: AF
+Course: CSE 163
+This module cleans and processes building permit data from Seattle and
+Chicago. It filters new construction permits, checks missing values,
+calculates processing times, and removes extreme values for
+sensitivity analysis.
+"""
 
 import pandas as pd
 

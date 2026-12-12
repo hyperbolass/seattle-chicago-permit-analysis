@@ -1,3 +1,12 @@
+"""
+Name: Gates Wu
+Section: AF
+Course: CSE 163 
+This module analyzes new construction permits in Seattle and Chicago
+from 2021 to 2024. It compares permit counts, population-adjusted rates,
+and processing times. It also creates visualizations and checks how
+extreme values and zero-day records affect the results.
+"""
 import pandas as pd
 import matplotlib.pyplot as plt
 import data_processing
