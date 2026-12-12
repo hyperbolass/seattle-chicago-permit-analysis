@@ -2,6 +2,7 @@
 """Small-data tests for the Seattle and Chicago permit EDA."""
 
 import pandas as pd
+import data_processing
 import eda_analysis
 
 
@@ -15,7 +16,7 @@ def test_filter_seattle():
         'permittypemapped': ['Building'] * 4,
         'permittypedesc': ['New', 'New', 'Addition/Alteration', 'New']
     })
-    result = eda_analysis.filter_seattle(data)
+    result = data_processing.filter_seattle(data)
     assert len(result) == 2
     assert list(result['permitnum']) == ['A', 'B']
 
@@ -34,7 +35,7 @@ def test_filter_chicago():
             'PERMIT - NEW CONSTRUCTION'
         ]
     })
-    result = eda_analysis.filter_chicago(data)
+    result = data_processing.filter_chicago(data)
     assert len(result) == 2
     assert list(result['id']) == ['A', 'B']
 
@@ -45,7 +46,7 @@ def test_missing_summary():
         'applieddate': ['2021-01-01', None, '2021-03-01', '2021-04-01'],
         'issueddate': ['2021-01-02', '2021-02-02', None, '2021-04-02']
     })
-    counts, percentages = eda_analysis.missing_summary(data)
+    counts, percentages = data_processing.missing_summary(data)
     assert counts['applieddate'] == 1
     assert counts['issueddate'] == 1
     assert percentages['applieddate'] == 25
@@ -58,7 +59,7 @@ def test_valid_dates():
         'id': ['A', 'B', 'C'],
         'applieddate': ['2021-01-01', None, '2021-03-01']
     })
-    result = eda_analysis.valid_dates(data, 'applieddate')
+    result = data_processing.valid_dates(data, 'applieddate')
     assert len(result) == 2
     assert list(result['id']) == ['A', 'C']
 
@@ -92,3 +93,21 @@ def test_monthly_count():
 
 def test_processing_days():
     """Keep valid, nonnegative durations and exclude invalid dates."""
+    data = pd.DataFrame({
+        'id': ['A', 'B', 'C', 'D'],
+        'applied': ['2024-01-01', '2024-02-10', None, 'not-a-date'],
+        'issued': ['2024-01-11', '2024-02-01', '2024-03-01', '2024-04-01']
+    })
+    result = data_processing.processing_days(data, 'applied', 'issued')
+    assert list(result['id']) == ['A']
+    assert result.iloc[0]['processing_days'] == 10
+
+
+def test_trim_outliers():
+    """Remove processing times above the 99th percentile."""
+    data = pd.DataFrame({
+        'processing_days': [1] * 99 + [1000]
+    })
+    result = data_processing.trim_outliers(data)
+    assert len(result) == 99
+    assert result['processing_days'].max() == 1

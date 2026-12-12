@@ -17,8 +17,9 @@ The project uses Seattle and Chicago building permit data and 2024 ACS populatio
 
 ## Project Files
 
-- `eda_analysis.py`: Data cleaning, analysis, and visualizations.
-- `test_eda.py`: Tests for analysis functions.
+- `data_processing.py`: Data filtering, cleaning, date processing, and outlier removal.
+- `eda_analysis.py`: Statistical summaries, population merging, and visualizations.
+- `test_eda.py`: Tests for data-processing and analysis functions.
 - `data/`: Input datasets and source information.
 - `figures/`: EDA visualizations.
 
@@ -41,7 +42,7 @@ python3 test_eda.py
 Check code quality:
 
 ```bash
-python3 -m flake8 eda_analysis.py test_eda.py
+python3 -m flake8 data_processing.py eda_analysis.py test_eda.py
 ```
 
 ## Limitations
